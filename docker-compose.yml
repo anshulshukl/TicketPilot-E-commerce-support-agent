@@ -1,0 +1,31 @@
+services:
+  api:
+    build: .
+    container_name: ticketpilot-api
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/ticketpilot.db
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+    command: >
+      sh -c "python -m scripts.seed_db && uvicorn api.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ticketpilot_data:/app/data
+
+  ui:
+    build: .
+    container_name: ticketpilot-ui
+    depends_on:
+      - api
+    environment:
+      TICKETPILOT_API_URL: http://api:8000
+    command: >
+      streamlit run ui/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    ports:
+      - "8501:8501"
+
+volumes:
+  ticketpilot_data:
